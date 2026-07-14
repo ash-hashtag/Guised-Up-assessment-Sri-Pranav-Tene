@@ -18,7 +18,7 @@ const { width } = Dimensions.get('window');
 
 // API Base URL config (use local machine IP or localhost depending on environment)
 // For Android emulator, 10.0.2.2 points to localhost of the host machine
-const API_BASE_URL = 'http://10.0.2.2:8000/api'; 
+const API_BASE_URL = 'http://localhost:8000/api'; 
 const SEED_TOKEN = '1|test-token'; // We can pre-authenticate for demo/test simplicity
 
 export default function FeedScreen() {
