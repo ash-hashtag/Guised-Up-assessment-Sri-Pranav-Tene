@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
+
   Text,
   View,
   FlatList,
@@ -8,11 +9,12 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
-  SafeAreaView,
   StatusBar,
   RefreshControl,
   Dimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 
 const { width } = Dimensions.get('window');
 
@@ -88,7 +90,7 @@ export default function FeedScreen() {
 
   // Infinite Scroll (Load more)
   const handleLoadMore = () => {
-    if (!loadingMore && hasMore && !searchQuery) {
+    if (!loading && !loadingMore && hasMore && !error && !searchQuery) {
       fetchFeed(page + 1);
     }
   };
