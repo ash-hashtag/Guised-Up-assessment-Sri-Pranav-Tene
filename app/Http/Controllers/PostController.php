@@ -198,15 +198,23 @@ class PostController extends Controller
             ->limit(10)
             ->get();
 
-        $results = $posts->map(function ($post) {
+        $userId = $request->user()->id;
+        $results = $posts->map(function ($post) use ($userId) {
+            $hasReacted = Interaction::where('user_id', $userId)
+                ->where('post_id', $post->id)
+                ->where('type', 'reaction')
+                ->exists();
+
             return [
                 'id' => $post->id,
                 'username' => $post->username,
                 'avatar_url' => null,
                 'text' => $post->text,
                 'image_url' => $post->image_url,
+                'authenticity_score' => (float) $post->authenticity_score,
                 'similarity' => (float) $post->similarity,
                 'time_ago' => $post->created_at->diffForHumans(),
+                'has_reacted' => $hasReacted,
                 'created_at' => $post->created_at,
             ];
         });
