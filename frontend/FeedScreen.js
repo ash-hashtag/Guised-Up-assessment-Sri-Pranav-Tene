@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
-
   Text,
   View,
   FlatList,
@@ -12,15 +11,28 @@ import {
   StatusBar,
   RefreshControl,
   Dimensions,
+  NativeModules,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 const { width } = Dimensions.get('window');
 
-// API Base URL config (use local machine IP or localhost depending on environment)
-// For Android emulator, 10.0.2.2 points to localhost of the host machine
-const API_BASE_URL = 'http://192.168.1.65:8000/api'; 
+// Dynamically resolve API base URL from the Metro bundler host IP
+const getApiBaseUrl = () => {
+  const scriptURL = NativeModules.SourceCode?.scriptURL;
+  if (scriptURL) {
+    const match = scriptURL.match(/^https?:\/\/([^:/]+)(:\d+)?/);
+    if (match) {
+      const host = match[1];
+      return `http://${host}:8000/api`;
+    }
+  }
+  // Fallback to local IP if scriptURL is unavailable
+  return 'http://192.168.1.65:8000/api';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 const SEED_TOKEN = '1|test-token'; // We can pre-authenticate for demo/test simplicity
 
 // PostCard function component (to safely use React hooks like useEffect inside list items)
