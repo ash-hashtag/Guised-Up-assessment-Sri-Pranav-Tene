@@ -28,8 +28,16 @@ class DatabaseSeeder extends Seeder
                 'email' => $emails[$i],
                 'password' => Hash::make('password'),
             ]);
-            // Generate API tokens for users for easy testing
-            $user->createToken('test-token');
+            \DB::table('personal_access_tokens')->insert([
+                'id' => $i + 1,
+                'tokenable_type' => 'App\\Models\\User',
+                'tokenable_id' => $user->id,
+                'name' => 'test-token',
+                'token' => hash('sha256', $i === 0 ? 'test-token' : 'test-token-' . $user->id),
+                'abilities' => '["*"]',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             $users[] = $user;
         }
 
