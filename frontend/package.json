@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "author": "ash-hashtag",
+  "license": "GPL-3.0-only",
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",

@@ -1,7 +1,7 @@
 # Technical Solution Document (TSD)
 **Project**: Guised Up — Real Connections Feed
 **Version**: 1.0.0
-**Author**: Antigravity AI (on behalf of Full-Stack Developer)
+**Author**: ash-hashtag
 
 ---
 
