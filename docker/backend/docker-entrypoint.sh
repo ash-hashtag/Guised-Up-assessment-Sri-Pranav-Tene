@@ -38,7 +38,8 @@ php artisan migrate --force
 
 # Run seeders
 echo "Running database seeders..."
-php artisan db:seed --force
+php artisan db:seed --force || echo "Database seeding skipped (already seeded or failed)."
+
 
 # Start the application server
 echo "Starting Laravel server..."
