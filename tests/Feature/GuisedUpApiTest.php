@@ -36,7 +36,8 @@ class GuisedUpApiTest extends TestCase
 
         $response->assertStatus(201)
             ->assertJsonPath('text', 'This is a genuine post about hiking in the forest.')
-            ->assertJsonPath('authenticity_score', 1.0);
+            ->assertJsonPath('authenticity_score', 1);
+
 
         $this->assertDatabaseHas('posts', [
             'user_id' => $user->id,

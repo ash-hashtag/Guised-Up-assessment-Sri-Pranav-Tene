@@ -140,8 +140,23 @@ class PostController extends Controller
             ];
         });
 
-        return response()->json($paginated);
+        return response()->json([
+            'data' => $paginated->items(),
+            'links' => [
+                'first' => $paginated->url(1),
+                'last' => $paginated->url($paginated->lastPage()),
+                'prev' => $paginated->previousPageUrl(),
+                'next' => $paginated->nextPageUrl(),
+            ],
+            'meta' => [
+                'current_page' => $paginated->currentPage(),
+                'per_page' => $paginated->perPage(),
+                'last_page' => $paginated->lastPage(),
+                'total' => $paginated->total(),
+            ]
+        ]);
     }
+
 
     /**
      * Natural language search across posts using vector similarity.

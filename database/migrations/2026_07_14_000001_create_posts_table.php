@@ -21,13 +21,15 @@ return new class extends Migration
             $table->text('text');
             $table->string('image_url')->nullable();
             $table->decimal('authenticity_score', 3, 2)->default(1.00);
-            // Define 384d vector column using standard addColumn method
-            $table->addColumn('vector', 'embedding', ['length' => 384])->nullable();
             $table->timestamps();
 
             $table->index('user_id');
             $table->index('created_at');
         });
+
+        // Add vector column with explicit dimension (384) via raw SQL
+        DB::statement('ALTER TABLE posts ADD COLUMN embedding vector(384) NULL;');
+
 
         // Create HNSW index for cosine similarity
         DB::statement('CREATE INDEX posts_embedding_cosine_idx ON posts USING hnsw (embedding vector_cosine_ops);');
