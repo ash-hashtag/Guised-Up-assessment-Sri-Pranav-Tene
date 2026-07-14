@@ -29,3 +29,14 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Mobile/React Native
+frontend/android/local.properties
+frontend/android/.gradle/
+frontend/android/build/
+frontend/ios/build/
+frontend/ios/Pods/
+.gradle/
+build/
+local.properties
+
+
