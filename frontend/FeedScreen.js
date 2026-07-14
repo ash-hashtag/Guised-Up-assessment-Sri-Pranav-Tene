@@ -20,8 +20,83 @@ const { width } = Dimensions.get('window');
 
 // API Base URL config (use local machine IP or localhost depending on environment)
 // For Android emulator, 10.0.2.2 points to localhost of the host machine
-const API_BASE_URL = 'http://localhost:8000/api'; 
+const API_BASE_URL = 'http://192.168.1.65:8000/api'; 
 const SEED_TOKEN = '1|test-token'; // We can pre-authenticate for demo/test simplicity
+
+// PostCard function component (to safely use React hooks like useEffect inside list items)
+const PostCard = ({ item, handlePostViewed, handleToggleReaction }) => {
+  const initials = item.username ? item.username.substring(0, 2).toUpperCase() : 'GU';
+  const isAuthentic = item.authenticity_score >= 0.75;
+
+  useEffect(() => {
+    handlePostViewed(item.id);
+  }, [item.id, handlePostViewed]);
+
+  return (
+    <View style={styles.card}>
+      {/* Card Header */}
+      <View style={styles.cardHeader}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{initials}</Text>
+        </View>
+        <View style={styles.headerTextContainer}>
+          <Text style={styles.username}>@{item.username || 'anonymous'}</Text>
+          <Text style={styles.timeAgo}>{item.time_ago}</Text>
+        </View>
+
+        {/* Authenticity Badge */}
+        <View style={[
+          styles.badge,
+          isAuthentic ? styles.badgeAuthentic : styles.badgeUnauthentic
+        ]}>
+          <Text style={[
+            styles.badgeText,
+            isAuthentic ? styles.badgeTextAuthentic : styles.badgeTextUnauthentic
+          ]}>
+            {Math.round(item.authenticity_score * 100)}% Authentic
+          </Text>
+        </View>
+      </View>
+
+      {/* Post Text */}
+      <Text style={styles.postText}>{item.text}</Text>
+
+      {/* Post Image (optional) */}
+      {item.image_url && (
+        <Image
+          source={{ uri: item.image_url }}
+          style={styles.postImage}
+          resizeMode="cover"
+        />
+      )}
+
+      {/* Card Actions Footer */}
+      <View style={styles.cardFooter}>
+        <TouchableOpacity
+          style={[
+            styles.reactButton,
+            item.has_reacted && styles.reactButtonActive
+          ]}
+          onPress={() => handleToggleReaction(item)}
+          activeOpacity={0.7}
+        >
+          <Text style={[
+            styles.reactButtonText,
+            item.has_reacted && styles.reactButtonTextActive
+          ]}>
+            {item.has_reacted ? '❤️ Reacted' : '🤍 React'}
+          </Text>
+        </TouchableOpacity>
+
+        {item.similarity !== undefined && (
+          <Text style={styles.similarityScore}>
+            Match: {Math.round(item.similarity * 100)}%
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+};
 
 export default function FeedScreen() {
   const [posts, setPosts] = useState([]);
@@ -203,81 +278,13 @@ export default function FeedScreen() {
   };
 
   // Post Card Item component
-  const renderPostItem = ({ item }) => {
-    // Get initials for avatar
-    const initials = item.username ? item.username.substring(0, 2).toUpperCase() : 'GU';
-    const isAuthentic = item.authenticity_score >= 0.75;
-
-    // Call view logger when item renders
-    useEffect(() => {
-      handlePostViewed(item.id);
-    }, [item.id]);
-
-    return (
-      <View style={styles.card}>
-        {/* Card Header */}
-        <View style={styles.cardHeader}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.username}>@{item.username || 'anonymous'}</Text>
-            <Text style={styles.timeAgo}>{item.time_ago}</Text>
-          </View>
-
-          {/* Authenticity Badge */}
-          <View style={[
-            styles.badge,
-            isAuthentic ? styles.badgeAuthentic : styles.badgeUnauthentic
-          ]}>
-            <Text style={[
-              styles.badgeText,
-              isAuthentic ? styles.badgeTextAuthentic : styles.badgeTextUnauthentic
-            ]}>
-              {Math.round(item.authenticity_score * 100)}% Authentic
-            </Text>
-          </View>
-        </View>
-
-        {/* Post Text */}
-        <Text style={styles.postText}>{item.text}</Text>
-
-        {/* Post Image (optional) */}
-        {item.image_url && (
-          <Image
-            source={{ uri: item.image_url }}
-            style={styles.postImage}
-            resizeMode="cover"
-          />
-        )}
-
-        {/* Card Actions Footer */}
-        <View style={styles.cardFooter}>
-          <TouchableOpacity
-            style={[
-              styles.reactButton,
-              item.has_reacted && styles.reactButtonActive
-            ]}
-            onPress={() => handleToggleReaction(item)}
-            activeOpacity={0.7}
-          >
-            <Text style={[
-              styles.reactButtonText,
-              item.has_reacted && styles.reactButtonTextActive
-            ]}>
-              {item.has_reacted ? '❤️ Reacted' : '🤍 React'}
-            </Text>
-          </TouchableOpacity>
-
-          {item.similarity !== undefined && (
-            <Text style={styles.similarityScore}>
-              Match: {Math.round(item.similarity * 100)}%
-            </Text>
-          )}
-        </View>
-      </View>
-    );
-  };
+  const renderPostItem = ({ item }) => (
+    <PostCard 
+      item={item} 
+      handlePostViewed={handlePostViewed} 
+      handleToggleReaction={handleToggleReaction} 
+    />
+  );
 
   // Render Footer loading loader
   const renderFooter = () => {
