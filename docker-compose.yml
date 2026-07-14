@@ -1,0 +1,60 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: guised_up_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: guised_up
+      POSTGRES_USER: guised_user
+      POSTGRES_PASSWORD: guised_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guised_user -d guised_up"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  python-ml:
+    build:
+      context: ./python-ml
+      dockerfile: Dockerfile
+    container_name: guised_up_python_ml
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./python-ml:/app
+      - ml_model_cache:/app/model_cache
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: guised_up_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+      python-ml:
+        condition: service_started
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: guised_up
+      DB_USERNAME: guised_user
+      DB_PASSWORD: guised_password
+      PYTHON_ML_URL: http://python-ml:8001
+
+volumes:
+  pgdata:
+    driver: local
+  ml_model_cache:
+    driver: local
